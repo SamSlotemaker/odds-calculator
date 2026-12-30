@@ -3,12 +3,16 @@
   --page: light-dark(#f4f5f7, #15171a);
   --card: light-dark(#ffffff, #1f2226);
   --muted-fill: light-dark(#eceef1, #2a2e33);
+  --track: light-dark(#dfe3e8, #2a2e33);
   --text: light-dark(#1b1e22, #eceef1);
   --muted: light-dark(#5b636d, #a5adb7);
   --line: light-dark(#8b939d, #6d7681);
   --focus: light-dark(#1f5fbf, #7fb0ff);
-  --good: light-dark(#146c3a, #6fd69a);
   --bad: light-dark(#b3261e, #ff9b93);
+  --accent: #1f5fbf;
+  --profit-fill: #146c3a;
+  --loss-fill: #b3261e;
+  --even-fill: #4d5661;
   font-family: system-ui, sans-serif;
   line-height: 1.45;
 }
@@ -40,18 +44,75 @@ h1 {
 }
 
 .bet-type {
-  display: flex;
-  gap: 1.25rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   margin: 0 0 1rem;
-  padding: 0;
+  padding: 4px;
   border: 0;
+  border-radius: 999px;
+  background: var(--track);
 }
 
 .bet-type legend {
-  float: left;
-  margin-right: 1.25rem;
-  padding: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The coloured pill that slides under the selected option. */
+.bet-type::before {
+  content: '';
+  position: absolute;
+  inset: 4px 50% 4px 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: transform 0.2s ease-out;
+}
+
+.bet-type:has(label:last-child input:checked)::before {
+  transform: translateX(100%);
+}
+
+.bet-type:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.bet-type label {
+  position: relative;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  color: var(--muted);
   font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.2s ease-out;
+}
+
+.bet-type label:hover {
+  color: var(--text);
+}
+
+.bet-type label:has(input:checked) {
+  color: #ffffff;
+}
+
+.bet-type input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bet-type::before,
+  .bet-type label {
+    transition: none;
+  }
 }
 
 .sides {
@@ -60,7 +121,7 @@ h1 {
 }
 
 .side,
-.result {
+.totals {
   padding: 1rem;
   border-radius: 8px;
   background: var(--card);
@@ -121,45 +182,69 @@ input:focus-visible {
   font-size: 0.875rem;
 }
 
-.result {
+.outcome {
   margin-top: 1rem;
+  padding: 1.1rem 1rem;
+  border-radius: 8px;
+  background: var(--even-fill);
+  color: #ffffff;
 }
 
-.result p {
+.outcome.profit {
+  background: var(--profit-fill);
+}
+
+.outcome.loss {
+  background: var(--loss-fill);
+}
+
+.outcome h2 {
   margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
-.waiting {
-  color: var(--muted);
+.outcome p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: 0.15rem 0 0;
+  font-variant-numeric: tabular-nums;
 }
 
-.headline {
+.amount {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.percent {
   font-size: 1.25rem;
   font-weight: 600;
 }
 
-.profit .headline,
-.result.profit .profit dd {
-  color: var(--good);
+.totals {
+  margin-top: 1rem;
 }
 
-.loss .headline,
-.result.loss .profit dd {
-  color: var(--bad);
+.totals p {
+  margin: 0;
+  color: var(--muted);
 }
 
-.result dl {
-  margin: 0.75rem 0 0;
+.totals dl {
+  margin: 0;
 }
 
-.result dl div {
+.totals dl div {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.3rem 0;
 }
 
-.result dd {
+.totals dd {
   margin: 0;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

@@ -36,7 +36,7 @@ export function App() {
               checked={form.sideCount === count}
               onChange={() => dispatch({ type: 'setSideCount', sideCount: count })}
             />
-            {count}-way
+            <span>{count}-way</span>
           </label>
         ))}
       </fieldset>
@@ -69,29 +69,30 @@ export function App() {
         })}
       </div>
 
-      <section className={`result ${result?.outcome ?? 'waiting'}`} aria-label="Result">
-        {result ? (
-          <>
-            <p className="headline" role="status">
-              {HEADLINES[result.outcome]}
+      <div role="status">
+        {result && (
+          <section className={`outcome ${result.outcome}`} aria-label="Profit or loss">
+            <h2>{HEADLINES[result.outcome]}</h2>
+            <p>
+              <span className="amount">{formatSignedEuro(result.profit)}</span>
+              <span className="percent">{formatSignedPercent(result.profitRatio)}</span>
             </p>
-            <dl>
-              <div>
-                <dt>Total stake</dt>
-                <dd>{formatEuro(result.totalStake)}</dd>
-              </div>
-              <div>
-                <dt>Return, whichever side wins</dt>
-                <dd>{formatEuro(result.payout)}</dd>
-              </div>
-              <div className="profit">
-                <dt>Profit or loss</dt>
-                <dd>
-                  {formatSignedEuro(result.profit)} ({formatSignedPercent(result.profitRatio)})
-                </dd>
-              </div>
-            </dl>
-          </>
+          </section>
+        )}
+      </div>
+
+      <section className="totals" aria-label="Totals">
+        {result ? (
+          <dl>
+            <div>
+              <dt>Total stake</dt>
+              <dd>{formatEuro(result.totalStake)}</dd>
+            </div>
+            <div>
+              <dt>Return, whichever side wins</dt>
+              <dd>{formatEuro(result.payout)}</dd>
+            </div>
+          </dl>
         ) : (
           <p>Fill in the odds for every side and one stake to see the result.</p>
         )}
