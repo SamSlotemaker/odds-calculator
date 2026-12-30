@@ -5,6 +5,8 @@ return is the same whichever side wins. The bonus bet calculator does the same w
 is a bonus bet (free bet). You enter the decimal odds and the stake for one side. It runs entirely in
 the browser and stores nothing.
 
+Live at https://samslotemaker.github.io/odds-calculator/.
+
 ## Run it
 
 Needs Node.js 22 or newer.
@@ -24,6 +26,11 @@ Windows, delete `node_modules` and run `npm install` again, because some package
 
 - `npm test` runs the tests.
 - `npm run build` checks the types and writes a static site to `dist`.
+
+## Publishing
+
+Every push to `main` is tested, built and published to GitHub Pages by
+`.github/workflows/pages.yml`. If the tests or the build fail, the live site stays as it was.
 
 ## Structure
 

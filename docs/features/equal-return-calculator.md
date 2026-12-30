@@ -51,5 +51,4 @@ Both examples have €20.00 on side A.
 
 - Login or stored data.
 - Automatic odds from bookmakers.
-- Hosting. It runs on your own PC first.
 - Placing bets.
