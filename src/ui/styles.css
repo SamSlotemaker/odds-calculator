@@ -1,0 +1,182 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f5f7, #15171a);
+  --card: light-dark(#ffffff, #1f2226);
+  --muted-fill: light-dark(#eceef1, #2a2e33);
+  --text: light-dark(#1b1e22, #eceef1);
+  --muted: light-dark(#5b636d, #a5adb7);
+  --line: light-dark(#8b939d, #6d7681);
+  --focus: light-dark(#1f5fbf, #7fb0ff);
+  --good: light-dark(#146c3a, #6fd69a);
+  --bad: light-dark(#b3261e, #ff9b93);
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+}
+
+main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.intro {
+  margin: 0.4rem 0 1.5rem;
+  color: var(--muted);
+}
+
+.bet-type {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.bet-type legend {
+  float: left;
+  margin-right: 1.25rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.sides {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.side,
+.result {
+  padding: 1rem;
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.side {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.side h2 {
+  margin: 1.95rem 0 0;
+  font-size: 1.2rem;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.field input {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.field input.calculated {
+  background: var(--muted-fill);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  color: var(--bad);
+  font-size: 0.875rem;
+}
+
+.result {
+  margin-top: 1rem;
+}
+
+.result p {
+  margin: 0;
+}
+
+.waiting {
+  color: var(--muted);
+}
+
+.headline {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.profit .headline,
+.result.profit .profit dd {
+  color: var(--good);
+}
+
+.loss .headline,
+.result.loss .profit dd {
+  color: var(--bad);
+}
+
+.result dl {
+  margin: 0.75rem 0 0;
+}
+
+.result dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+}
+
+.result dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 26rem) {
+  .side {
+    grid-template-columns: 1rem 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .field label {
+    white-space: nowrap;
+  }
+
+  .hint {
+    font-size: 0.75rem;
+  }
+}
