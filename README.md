@@ -28,3 +28,4 @@ Windows, delete `node_modules` and run `npm install` again, because some package
 - `src/domain` holds the calculation, input parsing and form logic. It uses neither React nor the
   browser, so a server can reuse it later.
 - `src/ui` holds the screen.
+- `docs/features` holds the requirements, one document per feature.
