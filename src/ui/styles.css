@@ -13,6 +13,8 @@
   --profit-fill: #146c3a;
   --loss-fill: #b3261e;
   --even-fill: #4d5661;
+  --radius: 8px;
+  --radius-inner: 6px;
   font-family: system-ui, sans-serif;
   line-height: 1.45;
 }
@@ -50,7 +52,7 @@ h1 {
   margin: 0 0 1rem;
   padding: 4px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--track);
 }
 
@@ -67,7 +69,7 @@ h1 {
   content: '';
   position: absolute;
   inset: 4px 50% 4px 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-inner);
   background: var(--accent);
   transition: transform 0.2s ease-out;
 }
@@ -84,7 +86,7 @@ h1 {
 .bet-type label {
   position: relative;
   padding: 0.55rem 1rem;
-  border-radius: 999px;
+  border-radius: var(--radius-inner);
   color: var(--muted);
   font-weight: 600;
   text-align: center;
@@ -123,7 +125,7 @@ h1 {
 .side,
 .totals {
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--card);
 }
 
@@ -156,7 +158,7 @@ h1 {
   width: 100%;
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-inner);
   background: var(--card);
   color: inherit;
   font: inherit;
@@ -185,7 +187,7 @@ input:focus-visible {
 .outcome {
   margin-top: 1rem;
   padding: 1.1rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--even-fill);
   color: #ffffff;
 }
