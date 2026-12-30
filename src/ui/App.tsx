@@ -1,8 +1,10 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useCallback, useEffect, useReducer, useState } from 'react'
 import { formReducer, initialBonusForm, initialForm } from '../domain/form'
 import { Calculator } from './Calculator'
 import { MobileMenu, PageLinks } from './Menu'
 import { useIsDesktop, usePage } from './navigation'
+import { ScreenshotPanel } from './ScreenshotPanel'
+import { useScreenshot } from './useScreenshot'
 
 export function App() {
   const page = usePage()
@@ -10,8 +12,11 @@ export function App() {
   const [sidebarVisible, setSidebarVisible] = useState(true)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   // Both forms live here, so that each keeps its values when you switch pages.
-  const [equalForm, dispatchEqual] = useReducer(formReducer, initialForm)
+  const [arbitrageForm, dispatchArbitrage] = useReducer(formReducer, initialForm)
   const [bonusForm, dispatchBonus] = useReducer(formReducer, initialBonusForm)
+  const screenshot = useScreenshot(
+    useCallback((odds: string[]) => dispatchBonus({ type: 'setAllOdds', odds }), []),
+  )
 
   useEffect(() => {
     document.title = `${page.label} – Odds calculator`
@@ -57,17 +62,19 @@ export function App() {
           <Calculator
             key={page.id}
             title="Bonus bet calculator"
-            intro="Enter the odds and the amount of your bonus bet, which is always on side A. The other stakes are calculated so that you keep the same profit whichever side wins."
+            intro="Enter the odds and the amount of your bonus bet, which is always on side A, or paste a screenshot with odds. The other stakes are calculated so that you keep the same profit whichever side wins."
             form={bonusForm}
             dispatch={dispatchBonus}
-          />
+          >
+            <ScreenshotPanel {...screenshot} />
+          </Calculator>
         ) : (
           <Calculator
             key={page.id}
-            title="Equal-return calculator"
+            title="Arbitrage calculator"
             intro="Enter the odds and a stake for one side. The other stakes are calculated so that every side returns the same."
-            form={equalForm}
-            dispatch={dispatchEqual}
+            form={arbitrageForm}
+            dispatch={dispatchArbitrage}
           />
         )}
       </div>

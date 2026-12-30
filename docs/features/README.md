@@ -5,9 +5,10 @@ change its document first and then the code, so that the two keep matching. Git 
 
 | Feature | Status |
 | --- | --- |
-| [Equal-return calculator](equal-return-calculator.md) | Built |
+| [Arbitrage calculator](arbitrage-calculator.md) | Built |
 | [Bonus bet calculator](bonus-bet-calculator.md) | Built |
 | [Navigation menu](navigation.md) | Built |
+| [Odds from a screenshot](odds-from-screenshot.md) | Built |
 
 Status is one of: Draft, Agreed, Built.
 

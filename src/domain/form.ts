@@ -18,6 +18,8 @@ export interface FormState {
 export type FormAction =
   | { type: 'setSideCount'; sideCount: SideCount }
   | { type: 'setOdds'; side: number; text: string }
+  /** Fills in a whole bet at once, which also decides whether it is 2-way or 3-way. */
+  | { type: 'setAllOdds'; odds: readonly string[] }
   | { type: 'setStake'; side: number; text: string }
 
 export const initialForm: FormState = {
@@ -60,6 +62,11 @@ export function formReducer(form: FormState, action: FormAction): FormState {
         ...form,
         odds: form.odds.map((text, side) => (side === action.side ? action.text : text)),
       }
+    case 'setAllOdds': {
+      const sideCount = action.odds.length === 3 ? 3 : 2
+      const next = formReducer(form, { type: 'setSideCount', sideCount })
+      return { ...next, odds: [0, 1, 2].map((side) => action.odds[side] ?? '') }
+    }
     case 'setStake':
       return { ...form, fixedSide: action.side, stake: action.text }
     case 'setSideCount': {

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 export const PAGES = [
-  { id: 'equal-return', hash: '#/', label: 'Equal return' },
+  { id: 'arbitrage', hash: '#/', label: 'Arbitrage' },
   { id: 'bonus-bet', hash: '#/bonus-bet', label: 'Bonus bet' },
 ] as const
 

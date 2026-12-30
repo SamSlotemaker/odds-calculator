@@ -1,8 +1,9 @@
 # Odds calculator
 
-Two calculators for 2-way and 3-way bets. The equal-return calculator works out the stakes so that the
+Two calculators for 2-way and 3-way bets. The arbitrage calculator works out the stakes so that the
 return is the same whichever side wins. The bonus bet calculator does the same when one of the stakes
-is a bonus bet (free bet). You enter the decimal odds and the stake for one side. It runs entirely in
+is a bonus bet (free bet), and can read the odds from a screenshot. You enter the decimal odds and the
+stake for one side. It runs entirely in
 the browser and stores nothing.
 
 Live at https://samslotemaker.github.io/odds-calculator/.

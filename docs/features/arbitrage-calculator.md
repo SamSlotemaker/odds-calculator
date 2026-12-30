@@ -1,4 +1,4 @@
-# Equal-return calculator
+# Arbitrage calculator
 
 Status: Built
 

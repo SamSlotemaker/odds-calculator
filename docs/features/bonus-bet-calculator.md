@@ -22,7 +22,7 @@ money, so that you keep the same profit whichever side wins.
 - The return, which is the same for every side.
 - The profit or loss, as an amount and as a percentage of the bonus amount. This tells
   you how much of the bonus you turn into cash. It uses the same green, red and grey block as the
-  equal-return calculator.
+  arbitrage calculator.
 
 ## Calculation
 
@@ -53,7 +53,7 @@ receive 46.15 × 1.30 = €60.00 and have paid €46.15. Both leave €13.85.
 
 - The bonus bet calculator is a separate page, opened from the [navigation menu](navigation.md).
 - Everything else, such as error messages and updating while you type, works as in the
-  [equal-return calculator](equal-return-calculator.md).
+  [arbitrage calculator](arbitrage-calculator.md).
 
 ## Not included
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Outcome } from '../domain/calculate'
 import { viewForm, type FormAction, type FormState, type SideCount } from '../domain/form'
 import type { Parsed } from '../domain/parse'
@@ -18,10 +19,12 @@ interface CalculatorProps {
   intro: string
   form: FormState
   dispatch: (action: FormAction) => void
+  /** Shown between the introduction and the form. */
+  children?: ReactNode
 }
 
 /** The screen for both calculators. It shows the bonus parts when the form has a bonus. */
-export function Calculator({ title, intro, form, dispatch }: CalculatorProps) {
+export function Calculator({ title, intro, form, dispatch, children }: CalculatorProps) {
   const view = viewForm(form)
   const { result } = view
   const { hasBonus } = form
@@ -30,6 +33,8 @@ export function Calculator({ title, intro, form, dispatch }: CalculatorProps) {
     <main>
       <h1>{title}</h1>
       <p className="intro">{intro}</p>
+
+      {children}
 
       <Segmented
         legend="Bet type"
