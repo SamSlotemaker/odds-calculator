@@ -75,7 +75,7 @@ describe('form', () => {
     odds: ['2.50', '3,40', '3.10'],
     fixedSide: 0,
     stake: '20',
-    bonusSide: null,
+    hasBonus: false,
   }
 
   it('shows the typed stake as typed and the others to the cent', () => {
@@ -156,26 +156,9 @@ describe('bonus bet', () => {
     stake: '20',
   }
 
-  it('moves a typed bonus amount along with the bonus', () => {
-    const next = formReducer(filled, { type: 'setBonusSide', side: 1 })
-    expect(next).toMatchObject({ bonusSide: 1, fixedSide: 1, stake: '20' })
-  })
-
-  it('keeps a typed normal stake where it is when the bonus moves', () => {
-    const typed = formReducer(filled, { type: 'setStake', side: 2, text: '45' })
-    const next = formReducer(typed, { type: 'setBonusSide', side: 1 })
-    expect(next).toMatchObject({ bonusSide: 1, fixedSide: 2, stake: '45' })
-  })
-
-  it('moves the bonus and its amount to side A when side C disappears', () => {
-    const onC = formReducer(filled, { type: 'setBonusSide', side: 2 })
-    const two = formReducer(onC, { type: 'setSideCount', sideCount: 2 })
-    expect(two).toMatchObject({ bonusSide: 0, fixedSide: 0, stake: '20' })
-  })
-
   it('keeps the calculated bonus amount when the typed side C disappears', () => {
     const typed = formReducer(filled, { type: 'setStake', side: 2, text: '45' })
     const two = formReducer(typed, { type: 'setSideCount', sideCount: 2 })
-    expect(two).toMatchObject({ bonusSide: 0, fixedSide: 0, stake: '20.25' })
+    expect(two).toMatchObject({ hasBonus: true, fixedSide: 0, stake: '20.25' })
   })
 })

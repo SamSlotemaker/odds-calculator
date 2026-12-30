@@ -57,7 +57,7 @@ export function App() {
           <Calculator
             key={page.id}
             title="Bonus bet calculator"
-            intro="Enter the odds and the amount of your bonus bet. The other stakes are calculated so that you keep the same profit whichever side wins."
+            intro="Enter the odds and the amount of your bonus bet, which is always on side A. The other stakes are calculated so that you keep the same profit whichever side wins."
             form={bonusForm}
             dispatch={dispatchBonus}
           />

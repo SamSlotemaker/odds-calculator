@@ -11,10 +11,9 @@ money, so that you keep the same profit whichever side wins.
 ## What you enter
 
 - 2-way or 3-way bet.
-- Which side has the bonus bet. Exactly one side, and side A to start with.
 - The decimal odds for each side.
-- The amount of the bonus bet. You can also enter the stake for another side instead, and the app
-  then calculates the bonus amount that fits.
+- The amount of the bonus bet, which is always on side A. You can also enter the stake for another
+  side instead, and the app then calculates the bonus amount that fits.
 
 ## What the app shows
 
@@ -53,14 +52,11 @@ receive 46.15 × 1.30 = €60.00 and have paid €46.15. Both leave €13.85.
 ## Behaviour
 
 - The bonus bet calculator is a separate page, opened from the [navigation menu](navigation.md).
-- Choosing another side for the bonus bet moves an amount you typed for the bonus to that side, and
-  recalculates everything.
-- If the bonus is on side C and you switch to 2-way, the bonus moves to side A.
 - Everything else, such as error messages and updating while you type, works as in the
   [equal-return calculator](equal-return-calculator.md).
 
 ## Not included
 
-- A bonus bet on more than one side.
+- Choosing which side has the bonus bet, or a bonus bet on more than one side.
 - Bonus conditions, such as minimum odds, a maximum payout or wagering requirements.
 - Exchange lay bets and commission.

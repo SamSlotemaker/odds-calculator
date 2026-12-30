@@ -20,11 +20,11 @@ interface CalculatorProps {
   dispatch: (action: FormAction) => void
 }
 
-/** The screen for both calculators. It shows the bonus parts when the form has a bonus side. */
+/** The screen for both calculators. It shows the bonus parts when the form has a bonus. */
 export function Calculator({ title, intro, form, dispatch }: CalculatorProps) {
   const view = viewForm(form)
   const { result } = view
-  const hasBonus = form.bonusSide !== null
+  const { hasBonus } = form
 
   return (
     <main>
@@ -38,23 +38,11 @@ export function Calculator({ title, intro, form, dispatch }: CalculatorProps) {
         value={form.sideCount}
         onChange={(sideCount) => dispatch({ type: 'setSideCount', sideCount })}
       />
-      {form.bonusSide !== null && (
-        <Segmented
-          legend="Side with the bonus bet"
-          name="bonus-side"
-          options={view.odds.map((_, side) => ({
-            value: side,
-            label: `Bonus on ${SIDE_NAMES[side]}`,
-          }))}
-          value={form.bonusSide}
-          onChange={(side) => dispatch({ type: 'setBonusSide', side })}
-        />
-      )}
 
       <div className="sides">
         {view.odds.map((odds, side) => {
           const fixed = side === form.fixedSide
-          const bonus = side === form.bonusSide
+          const bonus = hasBonus && side === 0
           return (
             <section
               key={side}
