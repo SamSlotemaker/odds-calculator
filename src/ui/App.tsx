@@ -1,144 +1,76 @@
-import { useReducer } from 'react'
-import type { Outcome } from '../domain/calculate'
-import { formReducer, initialForm, viewForm, type SideCount } from '../domain/form'
-import type { Parsed } from '../domain/parse'
-import { formatEuro, formatSignedEuro, formatSignedPercent } from './format'
-
-const SIDE_NAMES = ['A', 'B', 'C']
-const SIDE_COUNTS: SideCount[] = [2, 3]
-
-const HEADLINES: Record<Outcome, string> = {
-  profit: 'Guaranteed profit',
-  loss: 'Guaranteed loss',
-  'break-even': 'Break-even',
-}
+import { useEffect, useReducer, useState } from 'react'
+import { formReducer, initialBonusForm, initialForm } from '../domain/form'
+import { Calculator } from './Calculator'
+import { MobileMenu, PageLinks } from './Menu'
+import { useIsDesktop, usePage } from './navigation'
 
 export function App() {
-  const [form, dispatch] = useReducer(formReducer, initialForm)
-  const view = viewForm(form)
-  const { result } = view
+  const page = usePage()
+  const isDesktop = useIsDesktop()
+  const [sidebarVisible, setSidebarVisible] = useState(true)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  // Both forms live here, so that each keeps its values when you switch pages.
+  const [equalForm, dispatchEqual] = useReducer(formReducer, initialForm)
+  const [bonusForm, dispatchBonus] = useReducer(formReducer, initialBonusForm)
+
+  useEffect(() => {
+    document.title = `${page.label} – Odds calculator`
+  }, [page])
+
+  useEffect(() => {
+    if (isDesktop) setMobileMenuOpen(false)
+  }, [isDesktop])
+
+  const menuShown = isDesktop ? sidebarVisible : mobileMenuOpen
 
   return (
-    <main>
-      <h1>Odds calculator</h1>
-      <p className="intro">
-        Enter the odds and a stake for one side. The other stakes are calculated so that every side
-        returns the same.
-      </p>
+    <>
+      <header className="top-bar">
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={menuShown ? 'Hide menu' : 'Show menu'}
+          aria-expanded={menuShown}
+          aria-controls={menuShown ? 'menu' : undefined}
+          onClick={() =>
+            isDesktop ? setSidebarVisible(!sidebarVisible) : setMobileMenuOpen(true)
+          }
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <span className="app-name">Odds calculator</span>
+      </header>
 
-      <fieldset className="bet-type">
-        <legend>Bet type</legend>
-        {SIDE_COUNTS.map((count) => (
-          <label key={count}>
-            <input
-              type="radio"
-              name="side-count"
-              checked={form.sideCount === count}
-              onChange={() => dispatch({ type: 'setSideCount', sideCount: count })}
-            />
-            <span>{count}-way</span>
-          </label>
-        ))}
-      </fieldset>
-
-      <div className="sides">
-        {view.odds.map((odds, side) => {
-          const fixed = side === form.fixedSide
-          return (
-            <section key={side} className="side" aria-label={`Side ${SIDE_NAMES[side]}`}>
-              <h2>{SIDE_NAMES[side]}</h2>
-              <NumberField
-                id={`odds-${side}`}
-                label="Odds"
-                placeholder="2.10"
-                value={form.odds[side] ?? ''}
-                parsed={odds}
-                onChange={(text) => dispatch({ type: 'setOdds', side, text })}
-              />
-              <NumberField
-                id={`stake-${side}`}
-                label="Stake (€)"
-                hint={fixed ? 'your stake' : 'calculated'}
-                calculated={!fixed}
-                value={view.stakeTexts[side] ?? ''}
-                parsed={fixed ? view.stake : undefined}
-                onChange={(text) => dispatch({ type: 'setStake', side, text })}
-              />
-            </section>
-          )
-        })}
-      </div>
-
-      <div role="status">
-        {result && (
-          <section className={`outcome ${result.outcome}`} aria-label="Profit or loss">
-            <h2>{HEADLINES[result.outcome]}</h2>
-            <p>
-              <span className="amount">{formatSignedEuro(result.profit)}</span>
-              <span className="percent">{formatSignedPercent(result.profitRatio)}</span>
-            </p>
-          </section>
+      <div className="layout">
+        {isDesktop && sidebarVisible && (
+          <div id="menu" className="sidebar">
+            <PageLinks current={page} />
+          </div>
         )}
-      </div>
+        {!isDesktop && mobileMenuOpen && (
+          <MobileMenu current={page} onClose={() => setMobileMenuOpen(false)} />
+        )}
 
-      <section className="totals" aria-label="Totals">
-        {result ? (
-          <dl>
-            <div>
-              <dt>Total stake</dt>
-              <dd>{formatEuro(result.totalStake)}</dd>
-            </div>
-            <div>
-              <dt>Return, whichever side wins</dt>
-              <dd>{formatEuro(result.payout)}</dd>
-            </div>
-          </dl>
+        {page.id === 'bonus-bet' ? (
+          <Calculator
+            key={page.id}
+            title="Bonus bet calculator"
+            intro="Enter the odds and the amount of your bonus bet. The other stakes are calculated so that you keep the same profit whichever side wins."
+            form={bonusForm}
+            dispatch={dispatchBonus}
+          />
         ) : (
-          <p>Fill in the odds for every side and one stake to see the result.</p>
+          <Calculator
+            key={page.id}
+            title="Equal-return calculator"
+            intro="Enter the odds and a stake for one side. The other stakes are calculated so that every side returns the same."
+            form={equalForm}
+            dispatch={dispatchEqual}
+          />
         )}
-      </section>
-    </main>
-  )
-}
-
-interface NumberFieldProps {
-  id: string
-  label: string
-  hint?: string
-  placeholder?: string
-  value: string
-  calculated?: boolean
-  parsed?: Parsed
-  onChange: (text: string) => void
-}
-
-function NumberField(props: NumberFieldProps) {
-  const { id, label, hint, placeholder, value, calculated, parsed, onChange } = props
-  const error = parsed?.kind === 'error' ? parsed.message : undefined
-  return (
-    <div className="field">
-      <label htmlFor={id}>
-        {label} {hint && <span className="hint">{hint}</span>}
-      </label>
-      <input
-        id={id}
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        maxLength={12}
-        className={calculated ? 'calculated' : undefined}
-        placeholder={placeholder}
-        value={value}
-        aria-invalid={error !== undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        onFocus={(event) => event.target.select()}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      {error && (
-        <p className="error" id={`${id}-error`}>
-          {error}
-        </p>
-      )}
-    </div>
+      </div>
+    </>
   )
 }

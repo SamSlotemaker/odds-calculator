@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { calculate } from './calculate'
-import { formReducer, initialForm, viewForm, type FormState } from './form'
+import { formReducer, initialBonusForm, initialForm, viewForm, type FormState } from './form'
 import { parseOdds, parseStake } from './parse'
 
 const cents = (n: number) => n.toFixed(2)
@@ -9,7 +9,7 @@ describe('calculate', () => {
   it('matches the 2-way example from the requirements', () => {
     const r = calculate([2.1, 2.05], 0, 20)
     expect(r.stakes.map(cents)).toEqual(['20.00', '20.49'])
-    expect(cents(r.totalStake)).toBe('40.49')
+    expect(cents(r.ownStake)).toBe('40.49')
     expect(cents(r.payout)).toBe('42.00')
     expect(cents(r.profit)).toBe('1.51')
     expect(cents(r.profitRatio * 100)).toBe('3.73')
@@ -19,7 +19,7 @@ describe('calculate', () => {
   it('matches the 3-way example from the requirements', () => {
     const r = calculate([2.5, 3.4, 3.1], 0, 20)
     expect(r.stakes.map(cents)).toEqual(['20.00', '14.71', '16.13'])
-    expect(cents(r.totalStake)).toBe('50.83')
+    expect(cents(r.ownStake)).toBe('50.83')
     expect(cents(r.payout)).toBe('50.00')
     expect(cents(r.profit)).toBe('-0.83')
     expect(cents(r.profitRatio * 100)).toBe('-1.64')
@@ -75,6 +75,7 @@ describe('form', () => {
     odds: ['2.50', '3,40', '3.10'],
     fixedSide: 0,
     stake: '20',
+    bonusSide: null,
   }
 
   it('shows the typed stake as typed and the others to the cent', () => {
@@ -103,5 +104,78 @@ describe('form', () => {
     const fixedC = formReducer(threeWay, { type: 'setStake', side: 2, text: '20' })
     const two = formReducer(fixedC, { type: 'setSideCount', sideCount: 2 })
     expect(two).toMatchObject({ fixedSide: 0, stake: '24.80' })
+  })
+})
+
+describe('bonus bet', () => {
+  it('matches the 2-way example from the requirements', () => {
+    const r = calculate([4, 1.3], 0, 20, 0)
+    expect(r.stakes.map(cents)).toEqual(['20.00', '46.15'])
+    expect(cents(r.ownStake)).toBe('46.15')
+    expect(cents(r.payout)).toBe('60.00')
+    expect(cents(r.profit)).toBe('13.85')
+    expect(cents(r.profitRatio * 100)).toBe('69.23')
+    expect(r.outcome).toBe('profit')
+  })
+
+  it('matches the 3-way example from the requirements', () => {
+    const r = calculate([5, 3.4, 1.8], 0, 20, 0)
+    expect(r.stakes.map(cents)).toEqual(['20.00', '23.53', '44.44'])
+    expect(cents(r.ownStake)).toBe('67.97')
+    expect(cents(r.payout)).toBe('80.00')
+    expect(cents(r.profit)).toBe('12.03')
+    expect(cents(r.profitRatio * 100)).toBe('60.13')
+  })
+
+  it.each([0, 1, 2])('gives the same profit for every winner with the bonus on side %i', (bonus) => {
+    const odds = [2.5, 3.4, 3.1]
+    const r = calculate(odds, 1, 37.5, bonus)
+    odds.forEach((o, winner) => {
+      const received = r.stakes[winner]! * (winner === bonus ? o - 1 : o)
+      expect(received - r.ownStake).toBeCloseTo(r.profit, 9)
+    })
+  })
+
+  it('works back to the bonus amount from another stake', () => {
+    expect(calculate([4, 1.3], 1, 60 / 1.3, 0).stakes[0]).toBeCloseTo(20, 9)
+  })
+
+  it('recognises a loss and break-even', () => {
+    expect(calculate([5, 1.5, 1.5], 0, 20, 0).outcome).toBe('loss')
+    expect(calculate([5, 2, 2], 0, 20, 0).outcome).toBe('break-even')
+  })
+
+  it('rejects an unknown bonus side', () => {
+    expect(() => calculate([2, 2], 0, 20, 2)).toThrow(RangeError)
+  })
+
+  const filled: FormState = {
+    ...initialBonusForm,
+    sideCount: 3,
+    odds: ['5', '3.40', '1.80'],
+    stake: '20',
+  }
+
+  it('moves a typed bonus amount along with the bonus', () => {
+    const next = formReducer(filled, { type: 'setBonusSide', side: 1 })
+    expect(next).toMatchObject({ bonusSide: 1, fixedSide: 1, stake: '20' })
+  })
+
+  it('keeps a typed normal stake where it is when the bonus moves', () => {
+    const typed = formReducer(filled, { type: 'setStake', side: 2, text: '45' })
+    const next = formReducer(typed, { type: 'setBonusSide', side: 1 })
+    expect(next).toMatchObject({ bonusSide: 1, fixedSide: 2, stake: '45' })
+  })
+
+  it('moves the bonus and its amount to side A when side C disappears', () => {
+    const onC = formReducer(filled, { type: 'setBonusSide', side: 2 })
+    const two = formReducer(onC, { type: 'setSideCount', sideCount: 2 })
+    expect(two).toMatchObject({ bonusSide: 0, fixedSide: 0, stake: '20' })
+  })
+
+  it('keeps the calculated bonus amount when the typed side C disappears', () => {
+    const typed = formReducer(filled, { type: 'setStake', side: 2, text: '45' })
+    const two = formReducer(typed, { type: 'setSideCount', sideCount: 2 })
+    expect(two).toMatchObject({ bonusSide: 0, fixedSide: 0, stake: '20.25' })
   })
 })

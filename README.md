@@ -1,7 +1,9 @@
 # Odds calculator
 
-Works out the stakes for a 2-way or 3-way bet so that the return is the same whichever side wins.
-You enter the decimal odds and the stake for one side. It runs entirely in the browser and stores nothing.
+Two calculators for 2-way and 3-way bets. The equal-return calculator works out the stakes so that the
+return is the same whichever side wins. The bonus bet calculator does the same when one of the stakes
+is a bonus bet (free bet). You enter the decimal odds and the stake for one side. It runs entirely in
+the browser and stores nothing.
 
 ## Run it
 

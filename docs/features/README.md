@@ -6,8 +6,8 @@ change its document first and then the code, so that the two keep matching. Git 
 | Feature | Status |
 | --- | --- |
 | [Equal-return calculator](equal-return-calculator.md) | Built |
-| [Bonus bet calculator](bonus-bet-calculator.md) | Agreed, not built |
-| [Navigation menu](navigation.md) | Agreed, not built |
+| [Bonus bet calculator](bonus-bet-calculator.md) | Built |
+| [Navigation menu](navigation.md) | Built |
 
 Status is one of: Draft, Agreed, Built.
 

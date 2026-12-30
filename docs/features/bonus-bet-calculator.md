@@ -1,6 +1,6 @@
 # Bonus bet calculator
 
-Status: Agreed, not built
+Status: Built
 
 ## Purpose
 

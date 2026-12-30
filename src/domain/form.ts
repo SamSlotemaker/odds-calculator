@@ -11,19 +11,25 @@ export interface FormState {
   /** The side whose stake the user typed; the others are calculated. */
   fixedSide: number
   stake: string
+  /** The side with the bonus bet, or null for a bet without one. */
+  bonusSide: number | null
 }
 
 export type FormAction =
   | { type: 'setSideCount'; sideCount: SideCount }
   | { type: 'setOdds'; side: number; text: string }
   | { type: 'setStake'; side: number; text: string }
+  | { type: 'setBonusSide'; side: number }
 
 export const initialForm: FormState = {
   sideCount: 2,
   odds: ['', '', ''],
   fixedSide: 0,
   stake: '',
+  bonusSide: null,
 }
+
+export const initialBonusForm: FormState = { ...initialForm, bonusSide: 0 }
 
 export interface FormView {
   odds: Parsed[]
@@ -40,12 +46,21 @@ export function viewForm(form: FormState): FormView {
   const values = odds.flatMap((o) => (o.kind === 'ok' ? [o.value] : []))
   const result =
     stake.kind === 'ok' && values.length === form.sideCount
-      ? calculate(values, form.fixedSide, stake.value)
+      ? calculate(values, form.fixedSide, stake.value, form.bonusSide)
       : null
   const stakeTexts = odds.map((_, side) =>
     side === form.fixedSide ? form.stake : (result?.stakes[side]?.toFixed(2) ?? ''),
   )
   return { odds, stake, stakeTexts, result }
+}
+
+/** A typed bonus amount belongs to the bonus bet, so it moves along to the new side. */
+function moveBonus(form: FormState, side: number): FormState {
+  return {
+    ...form,
+    bonusSide: side,
+    fixedSide: form.fixedSide === form.bonusSide ? side : form.fixedSide,
+  }
 }
 
 export function formReducer(form: FormState, action: FormAction): FormState {
@@ -57,9 +72,13 @@ export function formReducer(form: FormState, action: FormAction): FormState {
       }
     case 'setStake':
       return { ...form, fixedSide: action.side, stake: action.text }
+    case 'setBonusSide':
+      return moveBonus(form, action.side)
     case 'setSideCount': {
-      const next = { ...form, sideCount: action.sideCount }
-      if (form.fixedSide < action.sideCount) return next
+      const bonusDisappears = form.bonusSide !== null && form.bonusSide >= action.sideCount
+      const kept = bonusDisappears ? moveBonus(form, 0) : form
+      const next = { ...kept, sideCount: action.sideCount }
+      if (kept.fixedSide < action.sideCount) return next
       // The side with the typed stake disappears, so side A takes over.
       return { ...next, fixedSide: 0, stake: viewForm(form).stakeTexts[0] || form.stake }
     }
